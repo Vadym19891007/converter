@@ -1,65 +1,122 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useEffect } from "react";
+
+const API_URL = "https://api.frankfurter.app/latest";
+//https://api.frankfurter.app/latest?amount=100&from=EUR&to=USD
+
+interface IRates {
+  [key: string]: string;
+}
+
+type Error = null | string;
 
 export default function Home() {
+  const [currencies, setCurrencies] = useState<string[]>([]);
+  const [error, setError] = useState<Error>(null);
+  const [fromCurrency, setFromCurrency] = useState("EUR");
+  const [toCurrency, setToCurrency] = useState("USD");
+  const [amount, setAmount] = useState("");
+  const [result, setResult] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    async function getCurrencies() {
+      setIsLoading(true);
+      try {
+        const res = await fetch(API_URL);
+
+        const data = await res.json();
+
+        const base: string = data.base;
+
+        const rates: string[] = Object.keys(data.rates);
+
+        setCurrencies([base, ...rates]);
+      } catch {
+        setError("Failed to fetch currencies");
+      }
+      setIsLoading(false);
+    }
+    getCurrencies();
+  }, []);
+
+  async function convertCurencies(): Promise<void> {
+    if (isNaN(Number(amount))) {
+      setError("Amount must be a number");
+      return;
+    }
+    setError("");
+    setIsLoading(true);
+    try {
+      const res = await fetch(
+        `https://api.frankfurter.app/latest?amount=${amount}&from=${fromCurrency}&to=${toCurrency}`
+      );
+
+      const data = await res.json();
+
+      setResult(data.rates[toCurrency]);
+    } catch {
+      setError("Failed to convert currencies");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="flex min-h-screen items-center justify-center  font-sans bg-blue-400">
+      <div className="w-[300px]  md:w-[500px] h-[300px] bg-white ">
+        <h1 className="text-blue-600 text-base md:text-2xl font-bold text-center p-5">
+          Currency Exchange Calculator
+        </h1>
+        <div className="mx-5 flex flex-col items-center space-y-2 justify-around  md:flex-row md:justify-around m-0">
+          <input
+            className="w-[100px] border border-gray-600 rounded-[5px] placeholder:text-gray-400 px-2 text-gray-400 "
+            type="text"
+            placeholder="Amount"
+            onChange={(e) => setAmount(e.target.value)}
+            value={amount}
+          />
+          <select
+            className="w-[100px] border border-gray-600 rounded-[5px] placeholder:text-gray-400 px-2 text-gray-400"
+            onChange={(e) => setFromCurrency(e.target.value)}
+            value={fromCurrency}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            {currencies.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+          <span className="text-gray-700">→</span>
+          <select
+            className="w-[100px] border border-gray-600 rounded-[5px] placeholder:text-gray-400 px-2 text-gray-400"
+            onChange={(e) => setToCurrency(e.target.value)}
+            value={toCurrency}
           >
-            Documentation
-          </a>
+            {currencies.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
         </div>
-      </main>
+        <button
+          onClick={() => convertCurencies()}
+          className="w-[200px] md:w-[430px] bg-blue-600 text-amber-50 block m-auto mt-2 cursor-pointer"
+        >
+          Convert
+        </button>
+        {error && (
+          <p className="text-red-600 m-auto mt-3 text-center">{error}</p>
+        )}
+        {isLoading && (
+          <p className="text-yellow-600 m-auto mt-3 text-center">Convert...</p>
+        )}
+        <div className="m-auto w-[200px] my-4 md:w-[400px] md:my-15 text-green-500 text-center">
+          {amount} {fromCurrency} = {result.toFixed(2)} {toCurrency}
+        </div>
+      </div>
     </div>
   );
 }
