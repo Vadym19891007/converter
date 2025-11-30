@@ -65,20 +65,20 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen items-center justify-center  font-sans bg-blue-400">
-      <div className="w-[300px]  md:w-[500px] h-[300px] bg-white ">
+      <div className="w-auto md:w-auto h-[300px] bg-white ">
         <h1 className="text-blue-600 text-base md:text-2xl font-bold text-center p-5">
           Currency Exchange Calculator
         </h1>
-        <div className="mx-5 flex flex-col items-center space-y-2 justify-around  md:flex-row md:justify-around m-0">
+        <div className="mx-5 my-1 flex flex-col items-center space-y-2 justify-around  md:flex-row md:justify-around md:items-center m-0 gap-2">
           <input
-            className="w-[100px] border border-gray-600 rounded-[5px] placeholder:text-gray-400 px-2 text-gray-400 "
+            className="min-w-[150px] md:w-fit border border-gray-600 rounded-[5px] m-0 placeholder:text-gray-400 px-2 text-gray-400 "
             type="text"
             placeholder="Amount"
             onChange={(e) => setAmount(e.target.value)}
             value={amount}
           />
           <select
-            className="w-[100px] border border-gray-600 rounded-[5px] placeholder:text-gray-400 px-2 text-gray-400"
+            className="min-w-[237px] md:w-fit border border-gray-600 rounded-[5px] placeholder:text-gray-400 m-0 px-2 text-gray-400"
             onChange={(e) => setFromCurrency(e.target.value)}
             value={fromCurrency}
           >
@@ -90,7 +90,7 @@ export default function Home() {
           </select>
           <span className="text-gray-700">→</span>
           <select
-            className="w-[100px] border border-gray-600 rounded-[5px] placeholder:text-gray-400 px-2 text-gray-400"
+            className="min-w-[237px] w-auto border border-gray-600 rounded-[5px] placeholder:text-gray-400 px-2 text-gray-400 m-0"
             onChange={(e) => setToCurrency(e.target.value)}
             value={toCurrency}
           >
